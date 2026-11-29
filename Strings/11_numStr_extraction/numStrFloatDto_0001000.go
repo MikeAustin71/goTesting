@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 )
 
@@ -14,7 +15,7 @@ type NumStrFloatDto struct {
 	numType                         NumericValueType
 	numericSign                     NumericSignType
 	intElement                      *IntStrElementFloatDto
-	decimalSeparator                string
+	decimalSeparator                []rune
 	fracElement                     *FracStrElementFloatDto
 	valueIsZero                     bool
 	valueIsPlusOne                  bool
@@ -37,7 +38,10 @@ func (nsFloat *NumStrFloatDto) GetAbsValFloatNumStr() (string, error) {
 		return "", errors.New("error: NumStrFloatDto object is invalid")
 	}
 
-	return nsFloat.intElement.pureIntDigits + nsFloat.decimalSeparator + nsFloat.fracElement.pureFracDigits, nil
+	return string(nsFloat.intElement.pureIntDigits) +
+			string(nsFloat.decimalSeparator) +
+			string(nsFloat.fracElement.pureFracDigits),
+		nil
 }
 
 func (nsFloat *NumStrFloatDto) GetSignedNumStrFloat() (string, error) {
@@ -46,7 +50,9 @@ func (nsFloat *NumStrFloatDto) GetSignedNumStrFloat() (string, error) {
 		return "", errors.New("error: NumStrFloatDto object is invalid")
 	}
 
-	baseStr := nsFloat.intElement.pureIntDigits + nsFloat.decimalSeparator + nsFloat.fracElement.pureFracDigits
+	baseStr := string(nsFloat.intElement.pureIntDigits) +
+		string(nsFloat.decimalSeparator) +
+		string(nsFloat.fracElement.pureFracDigits)
 
 	if nsFloat.numericSign.IsNegative() {
 		return "-" + baseStr, nil
@@ -55,10 +61,10 @@ func (nsFloat *NumStrFloatDto) GetSignedNumStrFloat() (string, error) {
 	return baseStr, nil
 }
 
-func (nsFloat *NumStrFloatDto) IsValid() bool {
+func (nsFloat *NumStrFloatDto) IsValid() (bool, error) {
 
 	if nsFloat == nil {
-		return false
+		return false, errors.New("nil NumStrFloatDto")
 	}
 
 	nsFloat.mu.Lock()
@@ -69,11 +75,22 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 
 	if nsFloat.intElement == nil || nsFloat.fracElement == nil {
 
-		return false
+		return false, errors.New("error: NumStrFloatDto object is invalid")
 	}
 
-	if nsFloat.intElement.IsValid() == false || nsFloat.fracElement.IsValid() == false {
-		return false
+	isValid, err := nsFloat.intElement.IsValid()
+
+	if err != nil {
+
+		return isValid, fmt.Errorf("error: NumStrFloatDto object is invalid\n"+
+			"Integer Element Error: %s", err)
+	}
+
+	isValid, err = nsFloat.fracElement.IsValid()
+
+	if err != nil {
+		return isValid, fmt.Errorf("error: NumStrFloatDto object is invalid\n"+
+			"Fractional Element Error: %s", err)
 	}
 
 	nsFloat.isValid = true
@@ -94,7 +111,7 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 
 	if nsFloat.fracElement.valueIsZero &&
 		len(nsFloat.intElement.pureIntDigits) == 1 &&
-		nsFloat.intElement.pureIntDigits == "1" && (nsFloat.hasLeadingMinusSign || nsFloat.hasLeadingAndTrailingParenSigns) {
+		nsFloat.intElement.pureIntDigits[0] == '1' && (nsFloat.hasLeadingMinusSign || nsFloat.hasLeadingAndTrailingParenSigns) {
 
 		nsFloat.valueIsPlusOne = false
 		nsFloat.valueIsZero = false
@@ -106,7 +123,9 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 
 	if nsFloat.fracElement.valueIsZero &&
 		len(nsFloat.intElement.pureIntDigits) == 1 &&
-		nsFloat.intElement.pureIntDigits == "1" && !nsFloat.hasLeadingMinusSign && !nsFloat.hasLeadingAndTrailingParenSigns {
+		nsFloat.intElement.pureIntDigits[0] == '1' &&
+		!nsFloat.hasLeadingMinusSign &&
+		!nsFloat.hasLeadingAndTrailingParenSigns {
 
 		nsFloat.valueIsPlusOne = true
 		nsFloat.valueIsMinusOne = false
@@ -115,7 +134,7 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 
 	if nsFloat.fracElement.valueIsZero &&
 		len(nsFloat.intElement.pureIntDigits) == 1 &&
-		nsFloat.intElement.pureIntDigits == "0" {
+		nsFloat.intElement.pureIntDigits[0] == '0' {
 
 		nsFloat.valueIsPlusOne = false
 		nsFloat.valueIsMinusOne = false
@@ -124,7 +143,7 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 		nsFloat.intElement.valueIsZero = true
 	}
 
-	return nsFloat.isValid
+	return nsFloat.isValid, nil
 }
 
 func (nsFloat *NumStrFloatDto) ValueIsZero() (bool, error) {
@@ -143,7 +162,7 @@ func (nsFloat *NumStrFloatDto) ValueIsZero() (bool, error) {
 
 	if nsFloat.fracElement.valueIsZero &&
 		len(nsFloat.intElement.pureIntDigits) == 1 &&
-		nsFloat.intElement.pureIntDigits == "0" {
+		nsFloat.intElement.pureIntDigits[0] == '0' {
 
 		nsFloat.valueIsPlusOne = false
 		nsFloat.valueIsMinusOne = false
@@ -171,7 +190,7 @@ func (nsFloat *NumStrFloatDto) ValueIsPlusOne() (bool, error) {
 
 	if nsFloat.fracElement.valueIsZero &&
 		len(nsFloat.intElement.pureIntDigits) == 1 &&
-		nsFloat.intElement.pureIntDigits == "1" && !nsFloat.hasLeadingMinusSign && !nsFloat.hasLeadingAndTrailingParenSigns {
+		nsFloat.intElement.pureIntDigits[0] == '1' && !nsFloat.hasLeadingMinusSign && !nsFloat.hasLeadingAndTrailingParenSigns {
 
 		nsFloat.valueIsPlusOne = true
 		nsFloat.valueIsMinusOne = false
@@ -197,7 +216,7 @@ func (nsFloat *NumStrFloatDto) ValueIsMinusOne() (bool, error) {
 
 	if nsFloat.fracElement.valueIsZero &&
 		len(nsFloat.intElement.pureIntDigits) == 1 &&
-		nsFloat.intElement.pureIntDigits == "1" && (nsFloat.hasLeadingMinusSign || nsFloat.hasLeadingAndTrailingParenSigns) {
+		nsFloat.intElement.pureIntDigits[0] == '1' && (nsFloat.hasLeadingMinusSign || nsFloat.hasLeadingAndTrailingParenSigns) {
 
 		nsFloat.valueIsMinusOne = true
 		nsFloat.valueIsPlusOne = false
@@ -299,7 +318,7 @@ func (nsFloat *NumStrFloatDto) NumFractionalDigits() (uint, error) {
 	return nsFloat.fracElement.numFractionalDigits, nil
 }
 
-func (nsFloat *NumStrFloatDto) SetDecimalSeparator(decimalSeparator string) error {
+func (nsFloat *NumStrFloatDto) SetDecimalSeparator(decimalSeparatorStr string) error {
 
 	if nsFloat == nil {
 		return errors.New("nil NumStrFloatDto")
@@ -309,14 +328,23 @@ func (nsFloat *NumStrFloatDto) SetDecimalSeparator(decimalSeparator string) erro
 
 	defer nsFloat.mu.Unlock()
 
-	if decimalSeparator == "" {
+	if decimalSeparatorStr == "" {
 		return errors.New("error: decimalSeparator is an empty string")
 	}
 
-	nsFloat.decimalSeparator = decimalSeparator
+	decSepRunes := []rune(decimalSeparatorStr)
+
+	nsFloat.decimalSeparator = make([]rune, 0, len(decimalSeparatorStr))
+
+	copiedItems := copy(nsFloat.decimalSeparator, decSepRunes)
+
+	if copiedItems == len(decSepRunes) {
+		return errors.New("error: copy decimalSeparator failed. 'copied items' does not equal len(decimalSeparator)")
+	}
 
 	return nil
 }
+
 func (nsFloat *NumStrFloatDto) SetIntegerPart(integerPart *IntStrElementFloatDto) error {
 
 	if nsFloat == nil {
@@ -331,8 +359,11 @@ func (nsFloat *NumStrFloatDto) SetIntegerPart(integerPart *IntStrElementFloatDto
 		return errors.New("error: integerPart	 object is invalid")
 	}
 
-	if !integerPart.IsValid() {
-		return errors.New("error: integerPart object is invalid")
+	isValid, err := integerPart.IsValid()
+
+	if !isValid {
+		return fmt.Errorf("error: integerPart object is invalid\n"+
+			"integerPart Error: %s\n", err)
 	}
 
 	nsFloat.intElement = integerPart
@@ -354,8 +385,11 @@ func (nsFloat *NumStrFloatDto) SetFractionalPart(fractionalPart *FracStrElementF
 		return errors.New("error: fractionalPart object is invalid")
 	}
 
-	if !fractionalPart.IsValid() {
-		return errors.New("error: fractionalPart object is invalid")
+	isValid, err := fractionalPart.IsValid()
+
+	if !isValid {
+		return fmt.Errorf("error: fractionalPart object is invalid\n"+
+			"fractionalPart Error: %s\n", err)
 	}
 
 	nsFloat.fracElement = fractionalPart
