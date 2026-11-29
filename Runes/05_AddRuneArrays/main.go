@@ -40,3 +40,9 @@ func main() {
 		string(nums))
 
 }
+
+/* Output
+Starting nums= 995
+Ending nums= 1000
+
+*/

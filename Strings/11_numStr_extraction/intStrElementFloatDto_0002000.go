@@ -1,0 +1,54 @@
+package main
+
+import "errors"
+
+type intStrElementFloatUtil020 struct{}
+
+func (iseU20 *intStrElementFloatUtil020) isValidIntStrElement(iseFloat *IntStrElementFloatDto) (bool, error) {
+
+	if iseU20 == nil {
+
+		err := errors.New("intStrElementFloatUtil020.isValidIntStrElement: nil intStrElementFloatUtil020")
+
+		return false, err
+	}
+
+	var err error
+
+	lenIntDigits := len(iseFloat.pureIntDigits)
+
+	if lenIntDigits == 0 {
+
+		iseFloat.isValid = false
+
+		err = errors.New("error: 'pureIntDigits' is empty. IntStrElementFloatDto object is invalid")
+
+		goto errExit
+	}
+
+	iseFloat.isValid = true
+	iseFloat.numIntegerDigits = uint(lenIntDigits)
+
+	if iseFloat.numIntegerDigits == 1 && iseFloat.pureIntDigits[0] == '1' {
+		iseFloat.valueIsOne = true
+		iseFloat.valueIsZero = false
+	}
+
+	if iseFloat.numIntegerDigits == 1 && iseFloat.pureIntDigits[0] == '0' {
+		iseFloat.valueIsOne = false
+		iseFloat.valueIsZero = true
+	}
+
+	return true, nil
+
+errExit:
+
+	iseFloat.isValid = false
+	iseFloat.hasLeadingMinusSign = false
+	iseFloat.hasLeadingParenSign = false
+	iseFloat.numIntegerDigits = 0
+	iseFloat.valueIsOne = false
+	iseFloat.valueIsZero = true
+
+	return false, err
+}
