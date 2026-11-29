@@ -15,8 +15,13 @@ func main() {
 	runeArray := []rune(newStr)
 
 	fmt.Println("Rune Array as String: ", string(runeArray))
-
-
-
-
 }
+
+/* OUTPUT
+Byte Array to Rune Array
+--------------------------------------
+     Original String:  Hello Bytes to Runes
+Byte Array as String:  Hello Bytes to Runes
+Rune Array as String:  Hello Bytes to Runes
+
+*/
