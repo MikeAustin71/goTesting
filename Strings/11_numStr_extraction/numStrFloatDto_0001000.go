@@ -99,8 +99,7 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 		nsFloat.valueIsPlusOne = false
 		nsFloat.valueIsZero = false
 		nsFloat.valueIsMinusOne = true
-		nsFloat.intElement.valueIsMinusOne = true
-		nsFloat.intElement.valueIsPlusOne = false
+		nsFloat.intElement.valueIsOne = false
 		nsFloat.intElement.valueIsZero = false
 
 	}
@@ -111,8 +110,7 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 
 		nsFloat.valueIsPlusOne = true
 		nsFloat.valueIsMinusOne = false
-		nsFloat.intElement.valueIsPlusOne = true
-		nsFloat.intElement.valueIsMinusOne = false
+		nsFloat.intElement.valueIsOne = true
 	}
 
 	if nsFloat.fracElement.valueIsZero &&
@@ -122,8 +120,7 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 		nsFloat.valueIsPlusOne = false
 		nsFloat.valueIsMinusOne = false
 		nsFloat.valueIsZero = true
-		nsFloat.intElement.valueIsPlusOne = false
-		nsFloat.intElement.valueIsMinusOne = false
+		nsFloat.intElement.valueIsOne = false
 		nsFloat.intElement.valueIsZero = true
 	}
 
@@ -151,8 +148,7 @@ func (nsFloat *NumStrFloatDto) ValueIsZero() (bool, error) {
 		nsFloat.valueIsPlusOne = false
 		nsFloat.valueIsMinusOne = false
 		nsFloat.valueIsZero = true
-		nsFloat.intElement.valueIsPlusOne = false
-		nsFloat.intElement.valueIsMinusOne = false
+		nsFloat.intElement.valueIsOne = false
 		nsFloat.intElement.valueIsZero = true
 	}
 
@@ -179,8 +175,7 @@ func (nsFloat *NumStrFloatDto) ValueIsPlusOne() (bool, error) {
 
 		nsFloat.valueIsPlusOne = true
 		nsFloat.valueIsMinusOne = false
-		nsFloat.intElement.valueIsPlusOne = true
-		nsFloat.intElement.valueIsMinusOne = false
+		nsFloat.intElement.valueIsOne = true
 	}
 
 	return nsFloat.valueIsPlusOne, nil
@@ -207,8 +202,7 @@ func (nsFloat *NumStrFloatDto) ValueIsMinusOne() (bool, error) {
 		nsFloat.valueIsMinusOne = true
 		nsFloat.valueIsPlusOne = false
 		nsFloat.valueIsZero = false
-		nsFloat.intElement.valueIsMinusOne = true
-		nsFloat.intElement.valueIsPlusOne = false
+		nsFloat.intElement.valueIsOne = false
 		nsFloat.intElement.valueIsZero = false
 
 	}
