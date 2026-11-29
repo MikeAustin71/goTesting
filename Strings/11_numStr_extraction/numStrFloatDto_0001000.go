@@ -1,11 +1,15 @@
 package main
 
-import "errors"
+import (
+	"errors"
+	"sync"
+)
 
 // NumStrFloatDto is a data transfer object designed to
 // describe the elements of a number string representing a
 // floating point numeric value.
 type NumStrFloatDto struct {
+	mu                              sync.Mutex
 	isValid                         bool
 	numType                         NumericValueType
 	numericSign                     NumericSignType
@@ -20,6 +24,14 @@ type NumStrFloatDto struct {
 }
 
 func (nsFloat *NumStrFloatDto) GetAbsValFloatNumStr() (string, error) {
+
+	if nsFloat == nil {
+		return "", errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	if !nsFloat.isValid {
 		return "", errors.New("error: NumStrFloatDto object is invalid")
@@ -44,6 +56,14 @@ func (nsFloat *NumStrFloatDto) GetSignedNumStrFloat() (string, error) {
 }
 
 func (nsFloat *NumStrFloatDto) IsValid() bool {
+
+	if nsFloat == nil {
+		return false
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	nsFloat.isValid = false
 
@@ -112,6 +132,14 @@ func (nsFloat *NumStrFloatDto) IsValid() bool {
 
 func (nsFloat *NumStrFloatDto) ValueIsZero() (bool, error) {
 
+	if nsFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
 	if !nsFloat.isValid {
 		return false, errors.New("error: NumStrFloatDto object is invalid")
 	}
@@ -133,6 +161,14 @@ func (nsFloat *NumStrFloatDto) ValueIsZero() (bool, error) {
 
 func (nsFloat *NumStrFloatDto) ValueIsPlusOne() (bool, error) {
 
+	if nsFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
 	if !nsFloat.isValid {
 		return false, errors.New("error: NumStrFloatDto object is invalid")
 	}
@@ -151,6 +187,14 @@ func (nsFloat *NumStrFloatDto) ValueIsPlusOne() (bool, error) {
 }
 
 func (nsFloat *NumStrFloatDto) ValueIsMinusOne() (bool, error) {
+
+	if nsFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	if !nsFloat.isValid {
 		return false, errors.New("error: NumStrFloatDto object is invalid")
@@ -174,6 +218,14 @@ func (nsFloat *NumStrFloatDto) ValueIsMinusOne() (bool, error) {
 
 func (nsFloat *NumStrFloatDto) HasLeadingMinusSign() (bool, error) {
 
+	if nsFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
 	if !nsFloat.isValid {
 		return false, errors.New("error: NumStrFloatDto object is invalid")
 	}
@@ -182,6 +234,14 @@ func (nsFloat *NumStrFloatDto) HasLeadingMinusSign() (bool, error) {
 }
 
 func (nsFloat *NumStrFloatDto) LeadingAndTrailingParenSigns() (bool, error) {
+
+	if nsFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	if !nsFloat.isValid {
 		return false, errors.New("error: NumStrFloatDto object is invalid")
@@ -196,6 +256,14 @@ func (nsFloat *NumStrFloatDto) LeadingAndTrailingParenSigns() (bool, error) {
 
 func (nsFloat *NumStrFloatDto) IsNegativeValue() (bool, error) {
 
+	if nsFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
 	if !nsFloat.isValid {
 		return false, errors.New("error: NumStrFloatDto object is invalid")
 	}
@@ -204,6 +272,14 @@ func (nsFloat *NumStrFloatDto) IsNegativeValue() (bool, error) {
 }
 
 func (nsFloat *NumStrFloatDto) NumIntegerDigits() (uint, error) {
+
+	if nsFloat == nil {
+		return 0, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	if !nsFloat.isValid {
 		return 0, errors.New("error: NumStrFloatDto object is invalid")
@@ -214,6 +290,14 @@ func (nsFloat *NumStrFloatDto) NumIntegerDigits() (uint, error) {
 
 func (nsFloat *NumStrFloatDto) NumFractionalDigits() (uint, error) {
 
+	if nsFloat == nil {
+		return 0, errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
 	if !nsFloat.isValid {
 		return 0, errors.New("error: NumStrFloatDto object is invalid")
 	}
@@ -222,6 +306,14 @@ func (nsFloat *NumStrFloatDto) NumFractionalDigits() (uint, error) {
 }
 
 func (nsFloat *NumStrFloatDto) SetDecimalSeparator(decimalSeparator string) error {
+
+	if nsFloat == nil {
+		return errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	if decimalSeparator == "" {
 		return errors.New("error: decimalSeparator is an empty string")
@@ -232,6 +324,14 @@ func (nsFloat *NumStrFloatDto) SetDecimalSeparator(decimalSeparator string) erro
 	return nil
 }
 func (nsFloat *NumStrFloatDto) SetIntegerPart(integerPart *IntStrElementFloatDto) error {
+
+	if nsFloat == nil {
+		return errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	if integerPart == nil {
 		return errors.New("error: integerPart	 object is invalid")
@@ -247,6 +347,14 @@ func (nsFloat *NumStrFloatDto) SetIntegerPart(integerPart *IntStrElementFloatDto
 }
 
 func (nsFloat *NumStrFloatDto) SetFractionalPart(fractionalPart *FracStrElementFloatDto) error {
+
+	if nsFloat == nil {
+		return errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
 
 	if fractionalPart == nil {
 		return errors.New("error: fractionalPart object is invalid")

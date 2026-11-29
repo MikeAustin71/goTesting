@@ -3,9 +3,11 @@ package main
 import (
 	"errors"
 	"fmt"
+	"sync"
 )
 
 type IntStrElementFloatDto struct {
+	mu                  sync.Mutex
 	isValid             bool
 	numIntegerDigits    uint
 	pureIntDigits       string
@@ -18,6 +20,14 @@ type IntStrElementFloatDto struct {
 
 func (iseFloat *IntStrElementFloatDto) GetHasLeadingMinusSign() (bool, error) {
 
+	if iseFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
+
 	if !iseFloat.isValid {
 		return false, errors.New("error: IntStrElementFloatDto object is invalid")
 	}
@@ -26,6 +36,14 @@ func (iseFloat *IntStrElementFloatDto) GetHasLeadingMinusSign() (bool, error) {
 }
 
 func (iseFloat *IntStrElementFloatDto) GetHasLeadingParenSign() (bool, error) {
+
+	if iseFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
 
 	if !iseFloat.isValid {
 		return false, errors.New("error: IntStrElementFloatDto object is invalid")
@@ -36,6 +54,14 @@ func (iseFloat *IntStrElementFloatDto) GetHasLeadingParenSign() (bool, error) {
 
 func (iseFloat *IntStrElementFloatDto) GetNumIntegerDigits() (uint, error) {
 
+	if iseFloat == nil {
+		return 0, errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
+
 	if !iseFloat.isValid {
 		return 0, errors.New("error: IntStrElementFloatDto object is invalid")
 	}
@@ -45,6 +71,14 @@ func (iseFloat *IntStrElementFloatDto) GetNumIntegerDigits() (uint, error) {
 
 func (iseFloat *IntStrElementFloatDto) GetPureIntDigits() (string, error) {
 
+	if iseFloat == nil {
+		return "", errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
+
 	if !iseFloat.isValid || iseFloat.pureIntDigits == "" {
 		return "", errors.New("error: IntStrElementFloatDto object is invalid")
 	}
@@ -53,6 +87,14 @@ func (iseFloat *IntStrElementFloatDto) GetPureIntDigits() (string, error) {
 }
 
 func (iseFloat *IntStrElementFloatDto) GetValueIsOne() (bool, error) {
+
+	if iseFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
 
 	if !iseFloat.isValid {
 
@@ -65,6 +107,14 @@ func (iseFloat *IntStrElementFloatDto) GetValueIsOne() (bool, error) {
 
 func (iseFloat *IntStrElementFloatDto) GetValueIsZero() (bool, error) {
 
+	if iseFloat == nil {
+		return false, errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
+
 	if !iseFloat.isValid {
 		return false, errors.New("error: IntStrElementFloatDto object is invalid")
 	}
@@ -74,10 +124,26 @@ func (iseFloat *IntStrElementFloatDto) GetValueIsZero() (bool, error) {
 
 func (iseFloat *IntStrElementFloatDto) IsValid() bool {
 
+	if iseFloat == nil {
+		return false
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
+
 	return iseFloat.isValid
 }
 
 func (iseFloat *IntStrElementFloatDto) SetIsValid() error {
+
+	if iseFloat == nil {
+		return errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
 
 	lenIntDigits := len(iseFloat.pureIntDigits)
 
@@ -94,6 +160,14 @@ func (iseFloat *IntStrElementFloatDto) SetIsValid() error {
 }
 
 func (iseFloat *IntStrElementFloatDto) SetPureIntDigits(pureIntDigits string) error {
+
+	if iseFloat == nil {
+		return errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
 
 	iseFloat.isValid = false
 	iseFloat.hasLeadingMinusSign = false
