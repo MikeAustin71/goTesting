@@ -108,11 +108,11 @@ func test01(rawNumStr string, decimalSeparator string, reqFracDigits int) (after
 	return afterPureNumStr, isPositive, nil
 }
 
-//	 normalizeInNumStr removes leading number signs ('-','+' etc) and classifies
-//		number string as positive or negative.
+// normalizeIntNumStr removes leading number signs ('-','+' etc) and classifies
+// number string as positive or negative.
 //
-//		It is assumed that 'rawIntNumStr' is an integer number string which does NOT
-//		contain a decimal separator.
+// It is assumed that 'rawIntNumStr' is an integer number string which does NOT
+// contain a decimal separator.
 func normalizeIntNumStr(rawIntNumStr string) (
 	pureIntNumStr string, hasIntLeadingMinusSign bool, hasIntLeadingParenSign bool, hasIntTrailingParenSign bool, lenPureNumStr int, err error) {
 
