@@ -13,12 +13,12 @@ type FracStrElementFloatDto struct {
 	mu                   sync.Mutex
 	isValid              bool
 	numFractionalDigits  uint
-	pureFracDigits       []rune
+	fracDigitsAbsValue   []rune
 	valueIsZero          bool
 	hasTrailingParenSign bool
 }
 
-func (fseFloat *FracStrElementFloatDto) GetHasTrailingParenSign() (bool, error) {
+func (fseFloat *FracStrElementFloatDto) GetHasTrailingParenSignFlag() (bool, error) {
 
 	if fseFloat == nil {
 		return false, errors.New("nil NumStrFloatDto")
@@ -56,7 +56,7 @@ func (fseFloat *FracStrElementFloatDto) GetNumberOfFracDigits() (uint, error) {
 	return fseFloat.numFractionalDigits, nil
 }
 
-func (fseFloat *FracStrElementFloatDto) GetPureFracDigits() ([]rune, error) {
+func (fseFloat *FracStrElementFloatDto) GetPureFracDigitsAbsValue() ([]rune, error) {
 
 	if fseFloat == nil {
 		return make([]rune, 0), errors.New("nil NumStrFloatDto")
@@ -72,18 +72,18 @@ func (fseFloat *FracStrElementFloatDto) GetPureFracDigits() ([]rune, error) {
 		return make([]rune, 0), err
 	}
 
-	outDigits := make([]rune, len(fseFloat.pureFracDigits))
+	outDigits := make([]rune, len(fseFloat.fracDigitsAbsValue))
 
-	numDigits := copy(outDigits, fseFloat.pureFracDigits)
+	numDigits := copy(outDigits, fseFloat.fracDigitsAbsValue)
 
-	if numDigits != len(fseFloat.pureFracDigits) {
+	if numDigits != len(fseFloat.fracDigitsAbsValue) {
 		return make([]rune, 0), errors.New("'copy failed' - FracStrElementFloatDto digits not equal")
 	}
 
 	return outDigits, nil
 }
 
-func (fseFloat *FracStrElementFloatDto) GetValueIsZero() (bool, error) {
+func (fseFloat *FracStrElementFloatDto) GetValueIsZeroFlag() (bool, error) {
 
 	if fseFloat == nil {
 		return false, errors.New("nil NumStrFloatDto")
@@ -134,27 +134,27 @@ func (fseFloat *FracStrElementFloatDto) SetPureFracDigits(pureFracDigits string)
 
 	if pureFracDigits == "" {
 
-		fseFloat.pureFracDigits = make([]rune, 0)
+		fseFloat.fracDigitsAbsValue = make([]rune, 0)
 
 		err = errors.New("PureFracDigits is an empty string")
 
 		goto errExit
 	}
 
-	fseFloat.pureFracDigits = make([]rune, 0, len(pureFracDigits))
+	fseFloat.fracDigitsAbsValue = make([]rune, 0, len(pureFracDigits))
 
 	lastIdx = len(pureFracDigits) - 1
 
 	for idx, char := range pureFracDigits {
 
 		if char == '0' {
-			fseFloat.pureFracDigits = append(fseFloat.pureFracDigits, rune(char))
+			fseFloat.fracDigitsAbsValue = append(fseFloat.fracDigitsAbsValue, rune(char))
 			continue
 		}
 
 		if char >= '1' && char <= '9' {
 			fseFloat.valueIsZero = false
-			fseFloat.pureFracDigits = append(fseFloat.pureFracDigits, rune(char))
+			fseFloat.fracDigitsAbsValue = append(fseFloat.fracDigitsAbsValue, rune(char))
 			continue
 		}
 
@@ -171,7 +171,7 @@ func (fseFloat *FracStrElementFloatDto) SetPureFracDigits(pureFracDigits string)
 		goto errExit
 	}
 
-	fseFloat.numFractionalDigits = uint(len(fseFloat.pureFracDigits))
+	fseFloat.numFractionalDigits = uint(len(fseFloat.fracDigitsAbsValue))
 
 	fseFloat.isValid = true
 
@@ -179,7 +179,7 @@ func (fseFloat *FracStrElementFloatDto) SetPureFracDigits(pureFracDigits string)
 
 errExit:
 
-	fseFloat.pureFracDigits = make([]rune, 0)
+	fseFloat.fracDigitsAbsValue = make([]rune, 0)
 	fseFloat.numFractionalDigits = 0
 	fseFloat.isValid = false
 	fseFloat.valueIsZero = true

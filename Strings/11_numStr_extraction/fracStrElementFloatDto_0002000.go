@@ -10,7 +10,7 @@ func (fseFloatU20 *fracStrEleFloatUtil020) isValidFracStrElementFloatDto(fseFloa
 		return false, errors.New("isValidFracStrElementFloatDto() nil fracStrEleFloatUtil020")
 	}
 
-	lenPureFracDigits := uint(len(fseFloat.pureFracDigits))
+	lenPureFracDigits := uint(len(fseFloat.fracDigitsAbsValue))
 
 	if lenPureFracDigits == 0 {
 		fseFloat.numFractionalDigits = 0
@@ -25,7 +25,7 @@ func (fseFloatU20 *fracStrEleFloatUtil020) isValidFracStrElementFloatDto(fseFloa
 	fseFloat.isValid = true
 	fseFloat.valueIsZero = true
 
-	for _, char := range fseFloat.pureFracDigits {
+	for _, char := range fseFloat.fracDigitsAbsValue {
 
 		if char >= '1' && char <= '9' {
 			fseFloat.valueIsZero = false

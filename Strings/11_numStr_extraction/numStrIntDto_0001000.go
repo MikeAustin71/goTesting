@@ -1,14 +1,19 @@
 package main
 
+import "sync"
+
 type NumStrIntDto struct {
-	NumType              NumericValueType
-	NumericSign          NumericSignType
-	NumIntegerDigits     uint
-	IntegerStr           string
-	ValueIsZero          bool
-	ValueIsOne           bool
-	ValueIsMinusOne      bool
-	HasLeadingMinusSign  bool
-	HasLeadingParenSign  bool
-	HasTrailingParenSign bool
+	mu                    sync.Mutex
+	isValid               bool
+	numType               NumericValueType
+	numericSign           NumericSignType
+	intDigitsAbsValue     []rune
+	decimalSeparator      []rune
+	thousandsSeparator    []rune
+	valueIsZero           bool
+	valueIsPlusOne        bool
+	valueIsMinusOne       bool
+	hasLeadingMinusSign   bool
+	hasLeadingParenSigns  bool
+	hasTrailingParenSigns bool
 }
