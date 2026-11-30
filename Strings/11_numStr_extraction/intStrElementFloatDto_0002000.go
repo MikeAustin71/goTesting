@@ -13,6 +13,10 @@ func (iseU20 *intStrElementFloatUtil020) isValidIntStrElement(iseFloat *IntStrEl
 		return false, err
 	}
 
+	if iseFloat == nil {
+		return false, errors.New("intStrElementFloatDto: nil input parameter 'iseFloat'")
+	}
+
 	var err error
 
 	lenIntDigits := len(iseFloat.intDigitsAbsValue)

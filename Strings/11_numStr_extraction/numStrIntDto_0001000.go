@@ -12,7 +12,6 @@ type NumStrIntDto struct {
 	numType              NumericValueType
 	numericSign          NumericSignType
 	intDigitsAbsValue    []rune
-	decimalSeparator     []rune
 	thousandsSeparator   []rune
 	valueIsZero          bool
 	valueIsPlusOne       bool
@@ -39,7 +38,7 @@ func (nsIntDto *NumStrIntDto) SetPureIntDigits(pureIntDigitsStr string) error {
 	nsIntDto.numType.SetInteger()
 	nsIntDto.numericSign.SetInvalid()
 
-	var err error
+	var err, err2 error
 
 	isFirstNonZeroDigit := false
 
@@ -117,6 +116,14 @@ func (nsIntDto *NumStrIntDto) SetPureIntDigits(pureIntDigitsStr string) error {
 		err = fmt.Errorf("error: Input parameter 'pureIntDigits' is invalid\n"+
 			"The value of 'pureIntDigits' is '%s'", pureIntDigitsStr)
 
+		goto errExit
+	}
+
+	nsIntDto.isValid, err2 = new(numStrIntDtoUtil020).isValidNumStrIntDto(nsIntDto)
+
+	if err2 != nil {
+		err = fmt.Errorf("Error returned by IsValid.\n"+
+			"Error: %v", err2)
 		goto errExit
 	}
 
