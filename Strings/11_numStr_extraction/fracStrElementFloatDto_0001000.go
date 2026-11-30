@@ -74,10 +74,8 @@ func (fseFloat *FracStrElementFloatDto) GetPureFracDigitsAbsValue() ([]rune, err
 
 	outDigits := make([]rune, len(fseFloat.fracDigitsAbsValue))
 
-	numDigits := copy(outDigits, fseFloat.fracDigitsAbsValue)
-
-	if numDigits != len(fseFloat.fracDigitsAbsValue) {
-		return make([]rune, 0), errors.New("'copy failed' - FracStrElementFloatDto digits not equal")
+	for i, v := range fseFloat.fracDigitsAbsValue {
+		outDigits[i] = v
 	}
 
 	return outDigits, nil
@@ -129,32 +127,39 @@ func (fseFloat *FracStrElementFloatDto) SetPureFracDigits(pureFracDigits string)
 	fseFloat.valueIsZero = true
 	fseFloat.hasTrailingParenSign = false
 
-	var err error
+	var err, err2 error
 	var lastIdx int
+
+	runes := []rune(pureFracDigits)
+	lenRunes := len(runes)
 
 	if pureFracDigits == "" {
 
 		fseFloat.fracDigitsAbsValue = make([]rune, 0)
 
-		err = errors.New("PureFracDigits is an empty string")
+		err = errors.New("pureFracDigits is an empty string")
 
 		goto errExit
 	}
 
-	fseFloat.fracDigitsAbsValue = make([]rune, 0, len(pureFracDigits))
+	if lenRunes == 0 {
+		return errors.New("error: pureFracDigits is an empty string")
+	}
 
-	lastIdx = len(pureFracDigits) - 1
+	fseFloat.fracDigitsAbsValue = make([]rune, lenRunes)
 
-	for idx, char := range pureFracDigits {
+	lastIdx = lenRunes - 1
+
+	for idx, char := range runes {
 
 		if char == '0' {
-			fseFloat.fracDigitsAbsValue = append(fseFloat.fracDigitsAbsValue, rune(char))
+			fseFloat.fracDigitsAbsValue = append(fseFloat.fracDigitsAbsValue, char)
 			continue
 		}
 
 		if char >= '1' && char <= '9' {
 			fseFloat.valueIsZero = false
-			fseFloat.fracDigitsAbsValue = append(fseFloat.fracDigitsAbsValue, rune(char))
+			fseFloat.fracDigitsAbsValue = append(fseFloat.fracDigitsAbsValue, char)
 			continue
 		}
 
@@ -173,9 +178,17 @@ func (fseFloat *FracStrElementFloatDto) SetPureFracDigits(pureFracDigits string)
 
 	fseFloat.numFractionalDigits = uint(len(fseFloat.fracDigitsAbsValue))
 
-	fseFloat.isValid = true
+	fseFloat.isValid, err2 = new(fracStrEleFloatUtil020).isValidFracStrElementFloatDto(fseFloat)
 
-	return nil
+	if err2 != nil {
+
+		err = fmt.Errorf("Error Returned from FracStrElementFloatDto validation\n"+
+			"Error= %v\n", err2)
+
+		goto errExit
+	}
+
+	return err
 
 errExit:
 
