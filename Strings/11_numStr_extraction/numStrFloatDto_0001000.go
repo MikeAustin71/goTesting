@@ -276,19 +276,20 @@ func (nsFloat *NumStrFloatDto) SetDecimalSeparator(decimalSeparatorStr string) e
 
 	defer nsFloat.mu.Unlock()
 
-	if decimalSeparatorStr == "" {
-		return errors.New("error: decimalSeparator is an empty string")
+	runes := []rune(decimalSeparatorStr)
+
+	lenRunes := len(runes)
+
+	if lenRunes == 0 {
+
+		return errors.New("error: decimalSeparatorStr is an empty string")
 	}
 
-	decSepRunes := []rune(decimalSeparatorStr)
-
-	nsFloat.decimalSeparator = make([]rune, 0, len(decimalSeparatorStr))
-
-	copiedItems := copy(nsFloat.decimalSeparator, decSepRunes)
-
-	if copiedItems == len(decSepRunes) {
-		return errors.New("error: copy decimalSeparator failed. 'copied items' does not equal len(decimalSeparator)")
+	if lenRunes > 5 {
+		return fmt.Errorf("error: decimalSeparatorStr is too long. Length is %d, must be 5 or less", lenRunes)
 	}
+
+	nsFloat.decimalSeparator = runes
 
 	return nil
 }
