@@ -10,7 +10,7 @@ type IntStrElementFloatDto struct {
 	mu                  sync.Mutex
 	isValid             bool
 	numIntegerDigits    uint
-	pureIntDigits       []rune
+	intDigitsAbsValue   []rune
 	valueIsZero         bool
 	valueIsOne          bool
 	hasLeadingMinusSign bool
@@ -74,7 +74,34 @@ func (iseFloat *IntStrElementFloatDto) GetNumIntegerDigits() (uint, error) {
 	return iseFloat.numIntegerDigits, nil
 }
 
-func (iseFloat *IntStrElementFloatDto) GetPureIntDigits() (string, error) {
+func (iseFloat *IntStrElementFloatDto) GetIntDigitsAbsValueRunes() ([]rune, error) {
+
+	if iseFloat == nil {
+		return make([]rune, 0), errors.New("nil NumStrFloatDto")
+	}
+
+	iseFloat.mu.Lock()
+
+	defer iseFloat.mu.Unlock()
+
+	_, err := new(intStrElementFloatUtil020).isValidIntStrElement(iseFloat)
+
+	if err != nil {
+		return make([]rune, 0), err
+	}
+
+	lenRunes := len(iseFloat.intDigitsAbsValue)
+
+	outDigitRunes := make([]rune, lenRunes)
+
+	for i, v := range iseFloat.intDigitsAbsValue {
+		outDigitRunes[i] = v
+	}
+
+	return outDigitRunes, nil
+}
+
+func (iseFloat *IntStrElementFloatDto) GetIntDigitsAbsValueStr() (string, error) {
 
 	if iseFloat == nil {
 		return "", errors.New("nil NumStrFloatDto")
@@ -90,7 +117,7 @@ func (iseFloat *IntStrElementFloatDto) GetPureIntDigits() (string, error) {
 		return "", err
 	}
 
-	return string(iseFloat.pureIntDigits), nil
+	return string(iseFloat.intDigitsAbsValue), nil
 }
 
 func (iseFloat *IntStrElementFloatDto) GetValueIsOne() (bool, error) {
@@ -156,7 +183,8 @@ func (iseFloat *IntStrElementFloatDto) SetPureIntDigits(pureIntDigitsStr string)
 
 	defer iseFloat.mu.Unlock()
 
-	lenPureIntDigitsStr := len(pureIntDigitsStr)
+	inputRunes := []rune(pureIntDigitsStr)
+	lenPureIntDigitsStr := len(inputRunes)
 
 	iseFloat.isValid = false
 	iseFloat.hasLeadingMinusSign = false
@@ -167,23 +195,23 @@ func (iseFloat *IntStrElementFloatDto) SetPureIntDigits(pureIntDigitsStr string)
 
 	if lenPureIntDigitsStr == 0 {
 
-		iseFloat.pureIntDigits = make([]rune, 0)
+		iseFloat.intDigitsAbsValue = make([]rune, 0)
 
 		return errors.New("error: Input parameter 'pureIntDigits' is empty an empty string")
 
 	}
 
-	iseFloat.pureIntDigits = make([]rune, 0, lenPureIntDigitsStr)
+	iseFloat.intDigitsAbsValue = make([]rune, lenPureIntDigitsStr)
 
 	isFirstNonZeroDigit := false
 
-	var err error
+	var err, err2 error
 
-	for char := range pureIntDigitsStr {
+	for _, char := range inputRunes {
 
 		if char == '-' {
 
-			if len(iseFloat.pureIntDigits) == 0 && iseFloat.hasLeadingParenSign == false {
+			if !isFirstNonZeroDigit && iseFloat.hasLeadingParenSign == false {
 
 				iseFloat.hasLeadingMinusSign = true
 
@@ -200,7 +228,7 @@ func (iseFloat *IntStrElementFloatDto) SetPureIntDigits(pureIntDigitsStr string)
 
 		if char == '(' {
 
-			if len(iseFloat.pureIntDigits) == 0 && iseFloat.hasLeadingMinusSign == false {
+			if !isFirstNonZeroDigit && iseFloat.hasLeadingMinusSign == false {
 
 				iseFloat.hasLeadingParenSign = true
 
@@ -217,7 +245,7 @@ func (iseFloat *IntStrElementFloatDto) SetPureIntDigits(pureIntDigitsStr string)
 		if char == '0' {
 
 			if isFirstNonZeroDigit == true {
-				iseFloat.pureIntDigits = append(iseFloat.pureIntDigits, rune(char))
+				iseFloat.intDigitsAbsValue = append(iseFloat.intDigitsAbsValue, char)
 			}
 			// else skip leading zeros
 			continue
@@ -228,7 +256,7 @@ func (iseFloat *IntStrElementFloatDto) SetPureIntDigits(pureIntDigitsStr string)
 
 			isFirstNonZeroDigit = true
 
-			iseFloat.pureIntDigits = append(iseFloat.pureIntDigits, rune(char))
+			iseFloat.intDigitsAbsValue = append(iseFloat.intDigitsAbsValue, char)
 
 			continue
 
@@ -240,19 +268,26 @@ func (iseFloat *IntStrElementFloatDto) SetPureIntDigits(pureIntDigitsStr string)
 		goto errExit
 	}
 
-	iseFloat.numIntegerDigits = uint(len(iseFloat.pureIntDigits))
+	iseFloat.numIntegerDigits = uint(len(iseFloat.intDigitsAbsValue))
 
-	if iseFloat.numIntegerDigits == 1 && iseFloat.pureIntDigits[0] == '1' {
+	if iseFloat.numIntegerDigits == 1 && iseFloat.intDigitsAbsValue[0] == '1' {
 		iseFloat.valueIsOne = true
 		iseFloat.valueIsZero = false
 	}
 
-	if iseFloat.numIntegerDigits == 1 && iseFloat.pureIntDigits[0] == '0' {
+	if iseFloat.numIntegerDigits == 1 && iseFloat.intDigitsAbsValue[0] == '0' {
 		iseFloat.valueIsOne = false
 		iseFloat.valueIsZero = true
 	}
 
-	iseFloat.isValid = true
+	iseFloat.isValid, err2 = new(intStrElementFloatUtil020).isValidIntStrElement(iseFloat)
+
+	if err2 != nil {
+		err = fmt.Errorf("error returned from IsValid check!\n"+
+			"Error: '%v'\n", err2)
+
+		goto errExit
+	}
 
 	return nil
 
@@ -261,7 +296,7 @@ errExit:
 	iseFloat.isValid = false
 	iseFloat.hasLeadingMinusSign = false
 	iseFloat.hasLeadingParenSign = false
-	iseFloat.pureIntDigits = make([]rune, 0)
+	iseFloat.intDigitsAbsValue = make([]rune, 0)
 	iseFloat.numIntegerDigits = 0
 	iseFloat.valueIsOne = false
 	iseFloat.valueIsZero = true

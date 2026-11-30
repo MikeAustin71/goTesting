@@ -39,19 +39,80 @@ func (nsFloat *NumStrFloatDto) GetAbsValFloatNumStr() (string, error) {
 		return "", errors.New("error: NumStrFloatDto object is invalid")
 	}
 
-	return string(nsFloat.intElement.pureIntDigits) +
+	return string(nsFloat.intElement.intDigitsAbsValue) +
 			string(nsFloat.decimalSeparator) +
 			string(nsFloat.fracElement.fracDigitsAbsValue),
 		nil
 }
 
-func (nsFloat *NumStrFloatDto) GetSignedNumStrFloat() (string, error) {
+func (nsFloat *NumStrFloatDto) GetAbsValueFloatNumRunes() (intRunes, fracRunes, decimalSeparatorRunes []rune, err error) {
 
-	if !nsFloat.isValid {
+	if nsFloat == nil {
+		return make([]rune, 0),
+			make([]rune, 0),
+			make([]rune, 0),
+			errors.New("error: NumStrFloatDto object is invalid")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
+	nsFloat.isValid, err = new(numStrFloatUtil020).isValidNumStrFloatDto(nsFloat)
+
+	if err != nil {
+		return make([]rune, 0),
+			make([]rune, 0),
+			make([]rune, 0),
+			err
+	}
+
+	intRunes, err = nsFloat.intElement.GetIntDigitsAbsValueRunes()
+
+	if err != nil {
+		return make([]rune, 0),
+			make([]rune, 0),
+			make([]rune, 0),
+			err
+	}
+
+	fracRunes, err = nsFloat.fracElement.GetFracDigitsAbsValueRunes()
+
+	if err != nil {
+		return make([]rune, 0),
+			make([]rune, 0),
+			make([]rune, 0),
+			err
+	}
+
+	decSepRunes := make([]rune, len(nsFloat.decimalSeparator))
+
+	for i, char := range nsFloat.decimalSeparator {
+		decSepRunes[i] = char
+	}
+
+	return intRunes, decSepRunes, decSepRunes, nil
+}
+
+func (nsFloat *NumStrFloatDto) GetSignedFloatNumStr() (string, error) {
+
+	if nsFloat == nil {
 		return "", errors.New("error: NumStrFloatDto object is invalid")
 	}
 
-	baseStr := string(nsFloat.intElement.pureIntDigits) +
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
+	var err error
+
+	nsFloat.isValid, err = new(numStrFloatUtil020).isValidNumStrFloatDto(nsFloat)
+
+	if err != nil {
+		return "", err
+	}
+
+	baseStr := string(nsFloat.intElement.intDigitsAbsValue) +
 		string(nsFloat.decimalSeparator) +
 		string(nsFloat.fracElement.fracDigitsAbsValue)
 
@@ -68,8 +129,16 @@ func (nsFloat *NumStrFloatDto) GetThousandsSeparator() (string, error) {
 		return "", errors.New("error: NumStrFloatDto object is invalid")
 	}
 
-	if !nsFloat.isValid {
-		return "", errors.New("error: NumStrFloatDto object is invalid")
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
+	var err error
+
+	nsFloat.isValid, err = new(numStrFloatUtil020).isValidNumStrFloatDto(nsFloat)
+
+	if err != nil {
+		return "", err
 	}
 
 	if len(nsFloat.thousandsSeparator) == 0 {
@@ -82,14 +151,12 @@ func (nsFloat *NumStrFloatDto) GetThousandsSeparator() (string, error) {
 func (nsFloat *NumStrFloatDto) IsValid() (bool, error) {
 
 	if nsFloat == nil {
-		return false, errors.New("nil NumStrFloatDto")
+		return false, errors.New("error: NumStrFloatDto object is invalid")
 	}
 
 	nsFloat.mu.Lock()
 
 	defer nsFloat.mu.Unlock()
-
-	nsFloat.isValid = false
 
 	var err error
 

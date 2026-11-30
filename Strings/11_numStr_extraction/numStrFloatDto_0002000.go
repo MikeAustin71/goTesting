@@ -33,6 +33,8 @@ func (nsfU20 *numStrFloatUtil020) isValidNumStrFloatDto(nsFloat *NumStrFloatDto)
 
 	nsFloat.isValid = true
 
+	nsFloat.numType.SetFloatingPoint()
+
 	nsFloat.hasLeadingMinusSign = nsFloat.intElement.hasLeadingMinusSign
 
 	if nsFloat.intElement.hasLeadingParenSign && nsFloat.fracElement.hasTrailingParenSign {

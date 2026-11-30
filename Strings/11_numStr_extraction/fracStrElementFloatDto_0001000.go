@@ -56,7 +56,7 @@ func (fseFloat *FracStrElementFloatDto) GetNumberOfFracDigits() (uint, error) {
 	return fseFloat.numFractionalDigits, nil
 }
 
-func (fseFloat *FracStrElementFloatDto) GetPureFracDigitsAbsValue() ([]rune, error) {
+func (fseFloat *FracStrElementFloatDto) GetFracDigitsAbsValueRunes() ([]rune, error) {
 
 	if fseFloat == nil {
 		return make([]rune, 0), errors.New("nil NumStrFloatDto")
@@ -79,6 +79,25 @@ func (fseFloat *FracStrElementFloatDto) GetPureFracDigitsAbsValue() ([]rune, err
 	}
 
 	return outDigits, nil
+}
+
+func (fseFloat *FracStrElementFloatDto) GetFracDigitsAbsValueStr() (string, error) {
+
+	if fseFloat == nil {
+		return "", errors.New("nil NumStrFloatDto")
+	}
+
+	fseFloat.mu.Lock()
+
+	defer fseFloat.mu.Unlock()
+
+	_, err := new(fracStrEleFloatUtil020).isValidFracStrElementFloatDto(fseFloat)
+
+	if err != nil {
+		return "", err
+	}
+
+	return string(fseFloat.fracDigitsAbsValue), nil
 }
 
 func (fseFloat *FracStrElementFloatDto) GetValueIsZeroFlag() (bool, error) {

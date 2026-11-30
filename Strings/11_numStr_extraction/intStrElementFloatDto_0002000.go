@@ -15,7 +15,7 @@ func (iseU20 *intStrElementFloatUtil020) isValidIntStrElement(iseFloat *IntStrEl
 
 	var err error
 
-	lenIntDigits := len(iseFloat.pureIntDigits)
+	lenIntDigits := len(iseFloat.intDigitsAbsValue)
 
 	if lenIntDigits == 0 {
 
@@ -29,12 +29,12 @@ func (iseU20 *intStrElementFloatUtil020) isValidIntStrElement(iseFloat *IntStrEl
 	iseFloat.isValid = true
 	iseFloat.numIntegerDigits = uint(lenIntDigits)
 
-	if iseFloat.numIntegerDigits == 1 && iseFloat.pureIntDigits[0] == '1' {
+	if iseFloat.numIntegerDigits == 1 && iseFloat.intDigitsAbsValue[0] == '1' {
 		iseFloat.valueIsOne = true
 		iseFloat.valueIsZero = false
 	}
 
-	if iseFloat.numIntegerDigits == 1 && iseFloat.pureIntDigits[0] == '0' {
+	if iseFloat.numIntegerDigits == 1 && iseFloat.intDigitsAbsValue[0] == '0' {
 		iseFloat.valueIsOne = false
 		iseFloat.valueIsZero = true
 	}
