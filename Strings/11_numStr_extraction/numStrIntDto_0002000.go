@@ -35,7 +35,13 @@ func (nsiUtil20 *numStrIntDtoUtil020) isValidNumStrIntDto(nsidto *NumStrIntDto) 
 	}
 
 	if nsidto.hasLeadingMinusSign || (nsidto.hasLeadingParenSign && nsidto.hasTrailingParenSign) {
-		nsidto.numericSign.SetNegative()
+
+		if nsidto.valueIsZero {
+			nsidto.numericSign.SetPositive()
+		} else {
+			nsidto.numericSign.SetNegative()
+		}
+
 	}
 
 	if lenIntDigits == 1 && nsidto.intDigitsAbsValue[0] == '1' {
@@ -47,7 +53,13 @@ func (nsiUtil20 *numStrIntDtoUtil020) isValidNumStrIntDto(nsidto *NumStrIntDto) 
 		}
 	}
 
+	if !nsidto.numericSign.IsNegative() {
+		nsidto.numericSign.SetPositive()
+	}
+
 	nsidto.isValid = true
+
+	nsidto.numType.SetInteger()
 
 	return true, nil
 
@@ -58,6 +70,9 @@ errExit:
 	nsidto.valueIsMinusOne = false
 	nsidto.numType.SetInteger()
 	nsidto.numericSign.SetInvalid()
+	nsidto.hasLeadingMinusSign = false
+	nsidto.hasLeadingParenSign = false
+	nsidto.hasTrailingParenSign = false
 
 	return false, err
 }
