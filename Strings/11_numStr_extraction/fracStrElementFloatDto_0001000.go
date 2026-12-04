@@ -18,6 +18,69 @@ type FracStrElementFloatDto struct {
 	hasTrailingParenSign bool
 }
 
+func (fseFloat *FracStrElementFloatDto) Clone() *FracStrElementFloatDto {
+
+	newFracStrDto := new(FracStrElementFloatDto).NewFracStrElementFloatDto()
+
+	if fseFloat == nil {
+		return newFracStrDto
+	}
+
+	if fseFloat.fracDigitsAbsValue == nil {
+		fseFloat.fracDigitsAbsValue = make([]rune, 0)
+	}
+
+	lenRuneArray := len(fseFloat.fracDigitsAbsValue)
+
+	newFracStrDto.fracDigitsAbsValue = make([]rune, lenRuneArray)
+
+	for i := range lenRuneArray {
+
+		newFracStrDto.fracDigitsAbsValue[i] = fseFloat.fracDigitsAbsValue[i]
+
+	}
+
+	newFracStrDto.isValid = fseFloat.isValid
+
+	newFracStrDto.numFractionalDigits = uint(lenRuneArray)
+
+	newFracStrDto.valueIsZero = fseFloat.valueIsZero
+
+	newFracStrDto.hasTrailingParenSign = fseFloat.hasTrailingParenSign
+
+	return newFracStrDto
+}
+
+func (fseFloat *FracStrElementFloatDto) ExtendFracDigitsWithZero(deltaExtension uint) error {
+
+	if fseFloat == nil {
+		return errors.New("nil NumStrFloatDto")
+	}
+
+	fseFloat.mu.Lock()
+
+	defer fseFloat.mu.Unlock()
+
+	intDeltaExtension := int(deltaExtension)
+
+	newRunes := make([]rune, intDeltaExtension)
+
+	for i := range intDeltaExtension {
+		newRunes[i] = '0'
+	}
+
+	if fseFloat.fracDigitsAbsValue == nil || len(fseFloat.fracDigitsAbsValue) == 0 {
+
+		fseFloat.fracDigitsAbsValue = newRunes
+
+		return nil
+	}
+
+	fseFloat.fracDigitsAbsValue = append(fseFloat.fracDigitsAbsValue, newRunes...)
+
+	return nil
+}
+
 func (fseFloat *FracStrElementFloatDto) GetHasTrailingParenSignFlag() (bool, error) {
 
 	if fseFloat == nil {
@@ -129,6 +192,15 @@ func (fseFloat *FracStrElementFloatDto) IsValid() (bool, error) {
 	defer fseFloat.mu.Unlock()
 
 	return new(fracStrEleFloatUtil020).isValidFracStrElementFloatDto(fseFloat)
+}
+
+func (fseFloat *FracStrElementFloatDto) NewFracStrElementFloatDto() *FracStrElementFloatDto {
+
+	fracStr := new(FracStrElementFloatDto)
+
+	fracStr.fracDigitsAbsValue = make([]rune, 0)
+
+	return fracStr
 }
 
 func (fseFloat *FracStrElementFloatDto) SetPureFracDigits(pureFracDigits string) error {

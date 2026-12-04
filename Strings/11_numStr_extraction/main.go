@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"strings"
 )
 
 func main() {
@@ -12,7 +11,7 @@ func main() {
 	decimalSeparator := "."
 	targetFunc := "test01()"
 
-	afterNumStr01, isPositive, err := test01(rawNumStr01, decimalSeparator, -1)
+	_, err := test02(rawNumStr01, decimalSeparator, 0)
 
 	if err != nil {
 		fmt.Printf("\n\nFunc: Main()\n"+
@@ -21,7 +20,7 @@ func main() {
 			"afterNumStr01: %v\n"+
 			"Error Return From Function: %v\n"+
 			"Error= %v\n\n",
-			rawNumStr01, decimalSeparator, afterNumStr01, targetFunc, err)
+			rawNumStr01, decimalSeparator, "", targetFunc, err)
 		return
 	}
 	fmt.Printf("\n\n!!! SUCCESSFUL COMPLETION !!!"+
@@ -31,10 +30,11 @@ func main() {
 		"afterNumStr01: %v\n"+
 		"isPositive: %v\n"+
 		"Error Return From Function: %v\n",
-		rawNumStr01, decimalSeparator, afterNumStr01, isPositive, targetFunc)
+		rawNumStr01, decimalSeparator, "", "", targetFunc)
 
 }
 
+/*
 func test01(rawNumStr string, decimalSeparator string, reqFracDigits int) (afterPureNumStr string, isPositive bool, err error) {
 
 	if len(decimalSeparator) == 0 {
@@ -107,13 +107,28 @@ func test01(rawNumStr string, decimalSeparator string, reqFracDigits int) (after
 
 	return afterPureNumStr, isPositive, nil
 }
+*/
+
+func test02(rawNumStr string, decimalSeparator string, reqFracDigits uint) (normalizedNumStrFloat *NumStrFloatDto, err error) {
+
+	normalizedNumStrFloat, err = normalizeNumStrFloat(rawNumStr, decimalSeparator, reqFracDigits)
+
+	return normalizedNumStrFloat, err
+}
+
+func normalizeNumStrFloat(rawNumStr string, decimalSeparator string, reqFracDigits uint) (normalizedNumStrFloat *NumStrFloatDto, err error) {
+
+	normalizedNumStrFloat = new(NumStrFloatDto).NewNumStrFloatDto()
+
+	return normalizedNumStrFloat, nil
+}
 
 // normalizeIntNumStr removes leading number signs ('-','+' etc) and classifies
 // number string as positive or negative.
 //
 // It is assumed that 'rawIntNumStr' is an integer number string which does NOT
 // contain a decimal separator.
-func normalizeIntNumStr(rawIntNumStr string) (
+func normalizeIntNumStr(rawIntNumStr string, reqFracDigits uint) (
 	pureIntNumStr string, hasIntLeadingMinusSign bool, hasIntLeadingParenSign bool, hasIntTrailingParenSign bool, lenPureNumStr int, err error) {
 
 	hasIntLeadingMinusSign = false
