@@ -96,6 +96,19 @@ func (nsfU20 *numStrFloatUtil020) normalizeRawNumStr(rawNumStr string, decimalSe
 		normalizedIntRunes = append(normalizedIntRunes, '0')
 	}
 
+	if len(numStrElements[1]) == 0 {
+
+		if requiredFracDigits == 0 {
+
+			numStrElements[1] = "0"
+
+		} else {
+
+			numStrElements[1] = strings.Repeat("0", int(requiredFracDigits))
+		}
+
+	}
+
 	rawFracRunes := []rune(numStrElements[1])
 
 	lenRawFracRunes := len(rawFracRunes)

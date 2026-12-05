@@ -7,19 +7,21 @@ import (
 
 func main() {
 
-	rawNumStr01 := " ( 1 2 3 . 4 5 6)"
+	rawNumStr01 := " 1 2 3."
 	decimalSeparator := "."
+	reqFracDigits := uint(3)
 	targetFunc := "test02()"
 
-	numStrFloat, err := test02(rawNumStr01, decimalSeparator, 0)
+	numStrFloat, err := test02(rawNumStr01, decimalSeparator, reqFracDigits)
 
 	if err != nil {
 		fmt.Printf("\n\nFunc: Main()\n"+
 			"rawNumStr01: %v\n"+
 			"decimalSeparator: %v\n"+
+			"reqFracDigits: %v\n"+
 			"Error Return From Function: %v\n"+
 			"Error= %v\n\n",
-			rawNumStr01, decimalSeparator, targetFunc, err)
+			rawNumStr01, decimalSeparator, reqFracDigits, targetFunc, err)
 		return
 	}
 
@@ -45,10 +47,11 @@ func main() {
 		"\nFunc: Main()\n"+
 		"rawNumStr01: %v\n"+
 		"decimalSeparator: %v\n"+
+		"reqFracDigits: %v\n"+
 		"afterNumStrAbsValue: %v\n"+
 		"isPositive: %v\n"+
 		"Error Return From Function: %v\n",
-		rawNumStr01, decimalSeparator, afterNumStrAbsValue, numSign.IsPositive(), targetFunc)
+		rawNumStr01, decimalSeparator, reqFracDigits, afterNumStrAbsValue, numSign.IsPositive(), targetFunc)
 
 	return
 }
