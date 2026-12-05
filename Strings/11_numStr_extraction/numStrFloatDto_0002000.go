@@ -128,7 +128,7 @@ func (nsfU20 *numStrFloatUtil020) normalizeRawNumStr(rawNumStr string, decimalSe
 
 		if char == ')' {
 
-			if numOfFracIntsFound > 0 {
+			if numOfFracIntsFound > 0 && firstLeadingLeftParenFound && !leadingMinusSignFound {
 				firstTrailingRightParenFound = true
 			}
 		}
