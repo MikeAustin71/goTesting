@@ -3,7 +3,7 @@ package main
 import "fmt"
 
 func main() {
-	test02()
+	test03()
 }
 
 func test01() {
@@ -53,6 +53,31 @@ func test02() {
 	XSlice =
 	[David]
 	Length of XSlice = 1
+
+	*/
+}
+
+func test03() {
+
+	mSlice1 := []string{"Sam", "Adrian", "James", "Roy", "Adam"}
+
+	printSlice("mSlice1", mSlice1)
+
+	mSlice2 := []string{"John", "Joe", "David", "Bill", "Adam"}
+
+	mSlice2a := mSlice2[3:]
+
+	mSlice3 := mSlice1[:2] // Stop at 4 do NOT include 4
+
+	XSlice := append(mSlice3, mSlice2a...)
+
+	printSlice("XSlice", XSlice)
+
+	/* Output
+	XSlice
+	XSlice =
+	[Sam Adrian Bill Adam]
+	Length of XSlice = 4
 
 	*/
 
