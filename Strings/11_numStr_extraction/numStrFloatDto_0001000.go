@@ -250,6 +250,42 @@ func (nsFloat *NumStrFloatDto) GetNumIntegerDigits() (uint, error) {
 	return nsFloat.intElement.numIntegerDigits, nil
 }
 
+func (nsFloat *NumStrFloatDto) GetNumSign() (numSignType *NumericSignType, err error) {
+
+	if nsFloat == nil {
+
+		return new(NumericSignType), errors.New("nil NumStrFloatDto")
+	}
+
+	nsFloat.mu.Lock()
+
+	defer nsFloat.mu.Unlock()
+
+	numSignType = new(NumericSignType)
+
+	nsFloat.isValid, err = new(numStrFloatUtil040).isValidNumStrFloatDto(nsFloat)
+
+	if err != nil {
+		return numSignType, err
+	}
+
+	if nsFloat.numericSign.IsNegative() {
+
+		numSignType.SetNegative()
+
+	} else if nsFloat.numericSign.IsPositive() {
+
+		numSignType.SetPositive()
+
+	} else {
+
+		numSignType.SetInvalid()
+
+	}
+
+	return numSignType, nil
+}
+
 func (nsFloat *NumStrFloatDto) GetSignedFloatNumStr() (string, error) {
 
 	if nsFloat == nil {

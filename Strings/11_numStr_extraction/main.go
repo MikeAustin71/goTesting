@@ -9,29 +9,48 @@ func main() {
 
 	rawNumStr01 := " ( 1 2 3 . 4 5 6)"
 	decimalSeparator := "."
-	targetFunc := "test01()"
+	targetFunc := "test02()"
 
-	_, err := test02(rawNumStr01, decimalSeparator, 0)
+	numStrFloat, err := test02(rawNumStr01, decimalSeparator, 0)
 
 	if err != nil {
 		fmt.Printf("\n\nFunc: Main()\n"+
 			"rawNumStr01: %v\n"+
 			"decimalSeparator: %v\n"+
-			"afterNumStr01: %v\n"+
 			"Error Return From Function: %v\n"+
 			"Error= %v\n\n",
-			rawNumStr01, decimalSeparator, "", targetFunc, err)
+			rawNumStr01, decimalSeparator, targetFunc, err)
 		return
 	}
+
+	afterNumStrAbsValue, err := numStrFloat.GetAbsValFloatNumStr()
+
+	if err != nil {
+		fmt.Printf("\n\nFunc: Main()\n"+
+			"Target Function: %v\n"+
+			"Error: %v\n\n", "numStrFloat.GetAbsValFloatNumStr()", err)
+		return
+	}
+
+	numSign, err := numStrFloat.GetNumSign()
+
+	if err != nil {
+		fmt.Printf("\n\nFunc: Main()\n"+
+			"Target Function: %v\n"+
+			"Error: %v\n\n", "numStrFloat.GetNumSign()", err)
+		return
+	}
+
 	fmt.Printf("\n\n!!! SUCCESSFUL COMPLETION !!!"+
 		"\nFunc: Main()\n"+
 		"rawNumStr01: %v\n"+
 		"decimalSeparator: %v\n"+
-		"afterNumStr01: %v\n"+
+		"afterNumStrAbsValue: %v\n"+
 		"isPositive: %v\n"+
 		"Error Return From Function: %v\n",
-		rawNumStr01, decimalSeparator, "", "", targetFunc)
+		rawNumStr01, decimalSeparator, afterNumStrAbsValue, numSign.IsPositive(), targetFunc)
 
+	return
 }
 
 /*
@@ -113,6 +132,10 @@ func test02(rawNumStr string, decimalSeparator string, reqFracDigits uint) (norm
 
 	normalizedNumStrFloat, err = normalizeNumStrFloat(rawNumStr, decimalSeparator, reqFracDigits)
 
+	if err != nil {
+
+	}
+
 	return normalizedNumStrFloat, err
 }
 
@@ -120,7 +143,9 @@ func normalizeNumStrFloat(rawNumStr string, decimalSeparator string, reqFracDigi
 
 	normalizedNumStrFloat = new(NumStrFloatDto).NewNumStrFloatDto()
 
-	return normalizedNumStrFloat, nil
+	err = normalizedNumStrFloat.NormalizeSetNumStrFloatDto(rawNumStr, decimalSeparator, reqFracDigits)
+
+	return normalizedNumStrFloat, err
 }
 
 // normalizeIntNumStr removes leading number signs ('-','+' etc) and classifies

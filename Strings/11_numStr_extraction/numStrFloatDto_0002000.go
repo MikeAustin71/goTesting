@@ -126,8 +126,11 @@ func (nsfU20 *numStrFloatUtil020) normalizeRawNumStr(rawNumStr string, decimalSe
 			normalizedFracRunes = append(normalizedFracRunes, char)
 		}
 
-		if char == ')' && numOfFracIntsFound > 0 {
-			firstTrailingRightParenFound = true
+		if char == ')' {
+
+			if numOfFracIntsFound > 0 {
+				firstTrailingRightParenFound = true
+			}
 		}
 	}
 
@@ -144,11 +147,18 @@ func (nsfU20 *numStrFloatUtil020) normalizeRawNumStr(rawNumStr string, decimalSe
 
 		deltaFracDigits := requiredFracDigits - uint(lenNormalizedFracRunes)
 
-		for i := uint(0); i < deltaFracDigits; i++ {
+		for range deltaFracDigits {
 
 			normalizedFracRunes = append(normalizedFracRunes, '0')
 
 		}
+
+		lenNormalizedFracRunes = len(normalizedFracRunes)
+	}
+
+	if firstTrailingRightParenFound {
+
+		normalizedFracRunes = append(normalizedFracRunes, ')')
 
 		lenNormalizedFracRunes = len(normalizedFracRunes)
 	}
@@ -159,7 +169,7 @@ func (nsfU20 *numStrFloatUtil020) normalizeRawNumStr(rawNumStr string, decimalSe
 
 	numStrFloatStrRunes = append(numStrFloatStrRunes, decSepRunes...)
 
-	numStrFloatStrRunes = append(numStrFloatStrRunes, rawFracRunes...)
+	numStrFloatStrRunes = append(numStrFloatStrRunes, normalizedFracRunes...)
 
 	return string(numStrFloatStrRunes), nil
 }
